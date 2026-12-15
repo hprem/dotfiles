@@ -7,7 +7,7 @@
 #   ./install.sh --no-nvim  # only tooling + plugins (keep the neovim already on PATH)
 #
 # This config uses Neovim's built-in package manager (vim.pack) via a small
-# bootstrap in lua/init.lua: on first start it git-clones every plugin listed
+# bootstrap in lua/bootstrap.lua: on first start it git-clones every plugin listed
 # there into <data>/site/pack/plugins/start and restarts Neovim once.
 # There is no lazy.nvim / PlugInstall step any more.
 #
@@ -182,7 +182,7 @@ if ! command -v cargo >/dev/null; then
 fi
 
 # ---------------------------------------------------------------------------
-# 5. Bootstrap plugins (the clone loop lives in lua/init.lua)
+# 5. Bootstrap plugins (the clone loop lives in lua/bootstrap.lua)
 # ---------------------------------------------------------------------------
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
 if [ ! -e "$config_dir/init.vim" ]; then
