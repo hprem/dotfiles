@@ -1,1 +1,4 @@
 tmux/plugins
+
+# Agent guidance — local only, not tracked
+nvim/AGENTS.md
