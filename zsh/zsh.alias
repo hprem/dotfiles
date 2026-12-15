@@ -14,7 +14,7 @@ alias vi='nvim'
 alias vim='nvim'
 alias vimdiff='nvimdiff'
 
-alias hx='helix'
+alias mi='mitos'
 alias bat='bat --theme "Catppuccin Macchiato"'
 
 alias vimrc='vi ~/.config/nvim/init.vim'

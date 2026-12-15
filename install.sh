@@ -8,7 +8,7 @@ CWD="$(pwd)"
 mkdir -p ~/.config
 
 # Create needed symlinks in ~/.config
-for dir in nvim tmux helix; do
+for dir in nvim tmux mitos; do
   [ -e ~/.config/$dir ] && continue
   echo "Setting up dotfiles for $dir"
   ln -s "${CWD}/$dir" ~/.config/
@@ -27,8 +27,8 @@ done
 sh -c "$(wget https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh -O -)"
 
 # Install needed components
-declare -A comp_name=(["nvim"]="NeoVIM" ["tmux"]="TMux" ["helix"]="Helix")
-for comp in nvim tmux helix; do
+declare -A comp_name=(["nvim"]="NeoVIM" ["tmux"]="TMux" ["mitos"]="Mitos")
+for comp in nvim tmux mitos; do
     name="${comp_name[$comp]}"
     read -p "Do you want to proceed with the installation of $name" yn
     case $yn in
