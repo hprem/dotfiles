@@ -1,92 +1,35 @@
--- File: .config/nvim/init.vim
+-- Minimal config: same bootstrap machinery as init.lua, fewer plugins.
+-- Start it with: nvim --cmd "let g:init_minimal = 1"  (or point init.vim at this file)
+-- Useful for bisecting startup problems: no LSP, completion, noice or terminals.
 
--- Prepend this file's directory to package.path so require() resolves
--- relative to this file, not the current working directory.
-local dir = debug.getinfo(1, "S").source:match("@?(.*/)")
-if dir then
-  package.path = dir .. "?.lua;" .. package.path
-end
+local bootstrap = require('bootstrap')
 
---  Bootstrap vim.pack (Neovim's built-in package manager)
-local pack_path = vim.fn.stdpath('data') .. '/site/pack/plugins/start'
-
-local plugins = {
-  -- Colors/Themes
-  { 'catppuccin/nvim', name = 'catppuccin' },  -- colorscheme
-  { 'nanozuki/tabby.nvim' },                   -- top nav-bar for tabs & windows
-  { 'nvim-lualine/lualine.nvim' },             -- bottom status bar
-
-  -- File explorer & Navigation
-  { 'nvim-telescope/telescope.nvim' },
-  { 'nvim-neo-tree/neo-tree.nvim' },
-  { 'ibhagwan/fzf-lua' },
-  -- dependencies
-  { "nvim-lua/plenary.nvim" },
-  { "MunifTanjim/nui.nvim" },
-  { 'nvim-tree/nvim-web-devicons' },
-
-  -- Movement
-  { 'easymotion/vim-easymotion' },
-
-  -- Comment
-  { 'numToStr/Comment.nvim' },
+-- Subset of bootstrap.plugins, by repo name. Everything listed here also exists in
+-- lua/init.lua's plugin list, so nothing can drift between the two profiles.
+local minimal_names = {
+  'catppuccin',        -- colorscheme
+  'tabby.nvim',        -- tabline
+  'lualine.nvim',      -- statusline
+  'neo-tree.nvim',     -- file explorer
+  'plenary.nvim',      -- neo-tree dependency
+  'nui.nvim',          -- noice dependency
+  'nvim-web-devicons', -- icons
 }
 
--- Install plugins
-local pending = 0
-for _, plugin in ipairs(plugins) do
+local selected = {}
+for _, plugin in ipairs(bootstrap.plugins) do
   local name = plugin.name or plugin[1]:match('[^/]+$')
-  local dir = pack_path .. '/' .. name
-  if vim.fn.empty(vim.fn.glob(dir)) > 0 then
-    pending = pending + 1
-    vim.notify('[vim.pack] Installing ' .. name .. '...')
-    vim.fn.jobstart({ 'git', 'clone', 'https://github.com/' .. plugin[1], dir }, {
-      on_exit = vim.schedule_wrap(function(_, exit_code)
-        if exit_code == 0 then
-          vim.notify('[vim.pack] ' .. name .. ' installed')
-        else
-          vim.notify('[vim.pack] Failed to install ' .. name, vim.log.levels.ERROR)
-        end
-        pending = pending - 1
-        if pending == 0 then
-          vim.notify('[vim.pack] All plugins installed — restarting')
-          vim.defer_fn(function() vim.cmd('restart') end, 500)
-        end
-      end),
-    })
+  for _, want in ipairs(minimal_names) do
+    if name == want then
+      selected[#selected + 1] = plugin
+    end
   end
 end
+bootstrap.install(selected)
 
--- Catppuccin Theme
 require('plugins.catppuccin')
-
--- Statusline (lualine)
 require('plugins.lualine')
-
--- Tabby
 require('plugins.tabby')
+require('plugins.neotree')
 
--- Neo Tree
-require("plugins.neotree")
-
--- Telescope 
-require("plugins.telescope")
-
--- Comment
 require('Comment').setup()
-
--- Use tmux clipboard when running inside tmux
-if vim.env.TMUX then
-  vim.g.clipboard = {
-    name = 'tmux',
-    copy = {
-      ['+'] = { 'tmux', 'load-buffer', '-' },
-      ['*'] = { 'tmux', 'load-buffer', '-' },
-    },
-    paste = {
-      ['+'] = { 'tmux', 'save-buffer', '-' },
-      ['*'] = { 'tmux', 'save-buffer', '-' },
-    },
-    cache_enabled = true,
-  }
-end

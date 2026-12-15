@@ -2,12 +2,12 @@
 
 -- Configure Astral's 'ty' Language Server
 vim.lsp.config.ty = {
-  -- The command to start the server. 
+  -- The command to start the server.
   -- (If the docs say to use a specific subcommand like 'ty lsp', change this to { "ty", "lsp" })
-  cmd = { "ty" }, 
-  
+  cmd = { "ty" },
+
   filetypes = { "python" },
-  
+
   -- Tell Neovim where the root of your Python project is
   root_dir = function(bufnr)
     local fname = vim.api.nvim_buf_get_name(bufnr)
@@ -16,7 +16,7 @@ vim.lsp.config.ty = {
   end,
 
   -- Because ty is written in Rust, it handles semantic tokens efficiently.
-  -- However, if you still prefer Treesitter for highlighting and want to save 
+  -- However, if you still prefer Treesitter for highlighting and want to save
   -- a few extra CPU cycles, you can uncomment the block below:
   --
   -- handlers = {
@@ -44,15 +44,15 @@ vim.lsp.enable('ty')
 vim.api.nvim_create_autocmd('LspAttach', {
   callback = function(args)
     local client = vim.lsp.get_client_by_id(args.data.client_id)
-    
+
     -- Attach keybinds specifically when 'ty' connects
     if client and client.name == 'ty' then
       local opts = { buffer = args.buf }
-      
+
       vim.keymap.set('n', 'K', vim.lsp.buf.hover, vim.tbl_extend('force', opts, { desc = 'Show Documentation' }))
       vim.keymap.set('n', 'gd', vim.lsp.buf.definition, vim.tbl_extend('force', opts, { desc = 'Go to Definition' }))
       vim.keymap.set('n', 'gr', vim.lsp.buf.references, vim.tbl_extend('force', opts, { desc = 'Go to References' }))
-      
+
       -- If ty handles formatting (like Ruff does), map a format key
       if client.server_capabilities.documentFormattingProvider then
         vim.keymap.set('n', '<leader>f', function()
