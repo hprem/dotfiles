@@ -174,11 +174,11 @@ Q = ":bc!"
 f = "file_picker"
 #r = ":reset-diff-change"
 # inline blame
-b = ":run-shell-command ~/.config/helix/utils/blame_line_pretty.sh %{buffer_name} %{cursor_line}"
+b = ":run-shell-command ~/.config/mitos/utils/blame_line_pretty.sh %{buffer_name} %{cursor_line}"
 # full last commit in the line changes for the file
-B = ':open %sh{~/.config/helix/utils/blame_file_pretty.sh %{buffer_name} %{cursor_line}}'
+B = ':open %sh{~/.config/mitos/utils/blame_file_pretty.sh %{buffer_name} %{cursor_line}}'
 # inline hunk changes
-h = ':run-shell-command ~/.config/helix/utils/git-hunk.sh %{buffer_name} %{cursor_line} 3'
+h = ':run-shell-command ~/.config/mitos/utils/git-hunk.sh %{buffer_name} %{cursor_line} 3'
 
 [keys.normal.m]
 "\"" = "@f\";vmim"
@@ -210,4 +210,4 @@ l = ":toggle lsp.display-inlay-hints"
 [keys.normal."C-h"]
 r = [":config-reload", ":reload-all"]
 o = ":config-open"
-l = ":o ~/.config/helix/languages.toml"
+l = ":o ~/.config/mitos/languages.toml"
