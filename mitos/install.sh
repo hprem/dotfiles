@@ -1,65 +1,61 @@
 #!/usr/bin/env bash
+#
+# Mitos installer: fetches a release binary from upstream and links the binary
+# plus this directory's config into place.
+#
+# Usage: ./install.sh [version]   # e.g. ./install.sh v0.3.0
+#
+set -euo pipefail
 
-set -e
+REPO="https://github.com/mitos-editor/mitos"
+PKG_DIR="$HOME/pkgs"
+BIN_DIR="$HOME/.local/bin"
+CFG_DIR="$HOME/.config/mitos"
 
-BASE_URL="https://github.com/mitos-editor/mitos"
+die() { echo "ERROR: $*" >&2; exit 1; }
 
-pkg_dir=~/pkgs
-bin_dir=~/.local/bin
-cfg_dir=~/.configi/mitos
+# Release asset names are mitos-v<ver>-<arch>-<os>.tar.{xz,zip}; pick ours.
+arch=$(uname -m)
+case "$arch" in
+  arm64|aarch64) arch=aarch64 ;;
+  x86_64|amd64)  arch=x86_64 ;;
+  *) die "unsupported architecture: $arch" ;;
+esac
 
-# Ensure that needed dirs exist
-mkdir -p ${pkg_dir}
-mkdir -p ${bin_dir}
+os=$(uname -s | tr '[:upper:]' '[:lower:]')
+[ "$os" = darwin ] || [ "$os" = linux ] || die "unsupported OS: $os"
 
-get_latest_ver() {
-    curl -Ls -w %{url_effective} $BASE_URL/releases/latest | tail -n1 | sed 's|^.*/||'
-}
+version=${1:-}
+if [ -z "$version" ]; then
+  version=$(curl -Ls "$REPO/releases/latest" | sed -n 's|.*/tag/\([^"]*\).*|\1|p' | head -n1)
+fi
+[ -n "$version" ] || die "could not determine latest release version"
 
-download_mitos() {
-    [ -d "$pkg_dir/$dst_dir" ] && return
+pkg="mitos-${version}-${arch}-${os}.tar.xz"
+url="${REPO}/releases/download/${version}/${pkg}"
 
-    if [ ! -f $pkg_dir/${pkg} ]; then
-      if wget -S --spider "$URL" 2>&1 | grep -q 'HTTP/1.1 200 OK' ; then
-        echo "Downloading mitos pkg from github ($BASE_URL)"
-        wget -q -P $pkg_dir $URL || die "Downloading pkg from gitlab had failed"
-      else
-        echo "Invalid URL: $URL"
-        exit 1
-      fi
-    fi
-}
+mkdir -p "$PKG_DIR" "$BIN_DIR"
+echo "Installing mitos ${version} (${arch}-${os})"
 
-setup_mitos() {
-    echo "Setting up mitos"
-    set -x
-    cd ${pkg_dir}
-    find ./ -type d -name 'mitos-*' | head -n+2 | xargs rm -rf
+if [ ! -d "$PKG_DIR/mitos-${version}" ]; then
+  wget -q -P "$PKG_DIR" "$url" || die "download failed: $url"
+  tar -xf "$PKG_DIR/$pkg" -C "$PKG_DIR"
+fi
 
-    [ -d "${dst_dir}" ] || tar xf ${dst_dir}.tar.xz
-    ls -rt mitos-*.tar.xz | tail -n+3 | xargs rm -rf
+link="$PKG_DIR/mitos-${version}"
+[ -x "$link/mitos" ] || die "extracted archive has no mitos binary"
 
-    rm -rf mitos; ln -s ${dst_dir} mitos
-    rm -rf ${bin_dir}/ms; ln -s ${pkg_dir}/mitos/ms ${bin_dir}/ms
-}
+ln -sfn "$link" "$PKG_DIR/mitos"
+ln -sfn "$PKG_DIR/mitos/mitos" "$BIN_DIR/mitos"
 
-config_mitos() {
-  if [ -f "${cfg_dir}/config.toml" ]; then
-    cd ${cfg_dir}/
-    git pull --rebase origin main
-  else
-    git clone git@prem.github.com:hprem/mitos_cfg.git ${cfg_dir}/
-  fi
-}
+# Config: link this directory so config edits stay tracked in dotfiles.
+mkdir -p "$(dirname "$CFG_DIR")"
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+if [ ! -e "$CFG_DIR" ]; then
+  ln -s "$here" "$CFG_DIR"
+else
+  echo "Keeping existing config at $CFG_DIR"
+fi
 
-version=$1
-[ -n "$version" ] || version=$(get_latest_ver)
-dst_dir="mitos-${version}-x86_64-linux"
-pkg="${dst_dir}.tar.xz"
-URL="${BASE_URL}/releases/download/${version}/${pkg}"
-
-echo "Installing mitos (version: $version)"
-echo " -- pkg_dir: $pkg_dir, pkg: $pkg"
-download_mitos
-setup_mitos
-config_mitos
+"$BIN_DIR/mitos" --version 2>/dev/null || true
+echo "Installed: $("$BIN_DIR/mitos" --version 2>/dev/null || echo "mitos ${version}")"

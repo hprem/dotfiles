@@ -1,30 +1,25 @@
-# Helix
+# Mitos
 
-### What is Helix
-
-[Helix](https://github.com/helix-editor/helix) is a vim-like editor,
-but a lot more beginner friendly. I've been using neovim for a long
-time, but was getting tired of managing its plugins.
-
-Give it a try and you might like it
+[Mitos](https://github.com/mitos-editor/mitos) is a vim-like editor aimed at being more
+approachable than Neovim — useful when Neovim's plugin surface feels like too much upkeep.
 
 ### Install
-```bash
-# Use helix's fork for access to latest weekly build
-REPO="https://github.com/SymphonySimper/fork-helix"
-get_latest_ver() { curl -Ls -w "%{url_effective}" "$1/releases/latest" | tail -n1 | sed 's|^.*/||'; }
 
-version=$(get_latest_ver "$REPO")
-wget -q -P ~/.pkgs/ ${BASE_URL}/releases/${version}/helix-${version}-x86_64-linux.tar.xz"
+`install.sh` resolves the latest release from upstream, picks the asset matching your
+architecture and OS, extracts it under `~/pkgs`, and links both the binary and this
+directory's config (`~/.config/mitos`).
 
-cd ~/.pkgs
-tar xf helix-*-x86_64-linux.tar.xz; rm -rf helix-*-x86_64-linux.tar.xz
-ln -s helix-*-x86_64 helix
-ln -s $(pwd)/helix/hx ~/.local/bin/
+```sh
+./install.sh              # latest release
+./install.sh v0.3.0       # pinned version
 ```
 
+Assets are named `mitos-<version>-<arch>-<os>.tar.xz`, where arch is `aarch64`/`x86_64`
+and os is `linux`/`darwin`. Windows assets exist upstream (`*.zip`) but this script does
+not handle them.
+
 ### Install bash lsp
-```bash
+```sh
 # Install shellcheck
 mkdir -p ~/.pkgs
 wget -qO- "https://github.com/koalaman/shellcheck/releases/download/latest/shellcheck-latest.linux.x86_64.tar.xz" | tar --strip-components 1 --wildcards -C ~/pkgs/ -xJv '**/shellcheck'
@@ -41,5 +36,5 @@ sudo snap install bash-language-server --classic
 ```
 
 ### Install python lsp
-```bash
+```sh
 ```
