@@ -4,7 +4,7 @@
 # The script writes the diff to /tmp and prints the absolute path to stdout
 # Adjust `context` to see more/fewer unchanged lines around the change (default: 3).
 # 
-# usage: git-file_pretty.sh <file> <line> [context_lines]
+# usage: blame_file_pretty.sh <file> <line> [context_lines]
 # Mitos mapping example:
 # B = ':open %sh{ ~/.config/mitos/utils/blame_file_pretty.sh "%{buffer_name}" %{cursor_line} 3 }'
 file="$1"
