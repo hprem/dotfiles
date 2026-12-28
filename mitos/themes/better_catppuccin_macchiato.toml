@@ -1,0 +1,6 @@
+inherits = "catppuccin_macchiato"
+
+"ui.background" = {}
+
+"ui.bufferline.active" = { fg = "base", bg = "mauve" }
+"ui.statusline.normal" = { fg = "base", bg = "mauve", modifiers = ["bold"] }
